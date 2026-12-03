@@ -12,10 +12,11 @@ import (
 func cmdDescribe(ctx context.Context, args []string) error {
 	fs := newFlagSet("describe")
 	optName := fs.String("name", "", "name of the saved query definition")
+	optID := fs.String("id", "", "ID of the saved query definition, takes precedence over --name")
 	fs.Parse(args)
 
-	if *optName == "" {
-		return fmt.Errorf("--name must be specified")
+	if *optName == "" && *optID == "" {
+		return fmt.Errorf("--name or --id must be specified")
 	}
 
 	cfg, err := loadAWSConfig(ctx)
@@ -24,12 +25,23 @@ func cmdDescribe(ctx context.Context, args []string) error {
 	}
 	clLogs := cloudwatchlogs.NewFromConfig(cfg)
 
-	existing, err := findQueryDefinition(ctx, clLogs, *optName)
-	if err != nil {
-		return err
-	}
-	if existing == nil {
-		return fmt.Errorf("query definition %q not found", *optName)
+	var existing *types.QueryDefinition
+	if *optID != "" {
+		existing, err = findQueryDefinitionByID(ctx, clLogs, *optID)
+		if err != nil {
+			return err
+		}
+		if existing == nil {
+			return fmt.Errorf("query definition id %q not found", *optID)
+		}
+	} else {
+		existing, err = findQueryDefinition(ctx, clLogs, *optName)
+		if err != nil {
+			return err
+		}
+		if existing == nil {
+			return fmt.Errorf("query definition %q not found", *optName)
+		}
 	}
 
 	// The yaml representation covers name, id, query and logGroups only.

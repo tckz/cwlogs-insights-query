@@ -109,7 +109,8 @@ $ path/to/cwlogs-insights-query diff -query q.yaml -color always | less -R
 
 ## describe
 
-Show the saved query definition specified by `-name` as yaml.
+Show the saved query definition specified by `-name` or `-id` as yaml.
+When both are given, `-id` takes precedence.
 The output can be saved and used as the input of `put`, `diff` and `run`.
 Only `name`, `id`, `query` and `logGroups` are supported; a warning is printed when the definition
 has a query language other than CWLI or has parameters, since they are not preserved by `put`.
@@ -126,6 +127,7 @@ logGroups:
 - my-log-group
 
 $ path/to/cwlogs-insights-query describe -name some/my-query > q.yaml
+$ path/to/cwlogs-insights-query describe -id 01234567-89ab-cdef-0123-456789abcdef
 ```
 
 ## list
