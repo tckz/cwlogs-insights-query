@@ -48,14 +48,19 @@ func diffDefinition(ctx context.Context, path string, contextLines int) (differ 
 	}
 	clLogs := cloudwatchlogs.NewFromConfig(cfg)
 
-	existing, err := findQueryDefinition(ctx, clLogs, def.Name)
+	existing, err := resolveQueryDefinition(ctx, clLogs, def)
 	if err != nil {
 		return false, err
 	}
 	// When the definition does not exist yet, the whole yaml is shown as additions.
 	remote := ""
 	if existing != nil {
-		remote, err = fromRemoteDefinition(*existing).ToYAML()
+		r := fromRemoteDefinition(*existing)
+		// Compare id only when the yaml has it, since id is optional.
+		if def.ID == "" {
+			r.ID = ""
+		}
+		remote, err = r.ToYAML()
 		if err != nil {
 			return false, err
 		}

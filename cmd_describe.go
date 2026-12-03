@@ -32,7 +32,7 @@ func cmdDescribe(ctx context.Context, args []string) error {
 		return fmt.Errorf("query definition %q not found", *optName)
 	}
 
-	// The yaml representation covers name, query and logGroups only.
+	// The yaml representation covers name, id, query and logGroups only.
 	if existing.QueryLanguage != "" && existing.QueryLanguage != types.QueryLanguageCwli {
 		log.Printf("*** warning: query language %q is not preserved by put", existing.QueryLanguage)
 	}

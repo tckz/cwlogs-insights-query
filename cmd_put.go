@@ -29,7 +29,7 @@ func cmdPut(ctx context.Context, args []string) error {
 	}
 	clLogs := cloudwatchlogs.NewFromConfig(cfg)
 
-	existing, err := findQueryDefinition(ctx, clLogs, def.Name)
+	existing, err := resolveQueryDefinition(ctx, clLogs, def)
 	if err != nil {
 		return err
 	}
@@ -43,6 +43,9 @@ func cmdPut(ctx context.Context, args []string) error {
 	if existing != nil {
 		in.QueryDefinitionId = existing.QueryDefinitionId
 		action = "updated"
+		if old := aws.ToString(existing.Name); old != def.Name {
+			log.Printf("renaming query definition %q to %q", old, def.Name)
+		}
 	}
 
 	out, err := clLogs.PutQueryDefinition(ctx, in)
