@@ -27,12 +27,17 @@ query: |
   | limit 200
 name: some/my-query
 # optional
+id: 01234567-89ab-cdef-0123-456789abcdef
+# optional
 logGroups:
   - my-log-group
   - my-log-group2
 ```
 
 * `name` is the name of the saved query definition. Required for `put` and `diff`.
+* `id` is the query definition ID, optional. When set, `put` and `diff` look up the saved query definition by ID instead of `name`,
+  so changing `name` renames the same definition. When no definition with the ID exists, `id` is ignored with a warning and the definition is looked up by `name`
+  (a new definition gets a new ID). The ID is printed by `put` and included in the output of `describe`.
 * `logGroups` is optional. `--log-group` given to `run` overrides it.
 
 ## run
@@ -78,7 +83,7 @@ $ path/to/cwlogs-insights-query run -query q.yaml -start 2022-07-01T00:00:00+09:
 ## put
 
 Create or update the saved query definition named by `name` in the yaml.
-When a definition with the same name exists, it is updated; otherwise a new one is created.
+When a definition with the same `id` (or the same name when `id` is omitted) exists, it is updated; otherwise a new one is created.
 The query definition ID is written to stdout.
 
 ```
@@ -88,7 +93,8 @@ $ path/to/cwlogs-insights-query put -query q.yaml
 ## diff
 
 Show unified diff between the saved query definition and the yaml.
-When no definition with the same name exists, the whole yaml is shown as additions.
+The definition is looked up in the same way as `put`. `id` is compared only when the yaml has it.
+When no definition exists, the whole yaml is shown as additions.
 
 Exit status follows diff(1): 0 when identical, 1 when different, 2 when trouble.
 
@@ -105,12 +111,13 @@ $ path/to/cwlogs-insights-query diff -query q.yaml -color always | less -R
 
 Show the saved query definition specified by `-name` as yaml.
 The output can be saved and used as the input of `put`, `diff` and `run`.
-Only `name`, `query` and `logGroups` are supported; a warning is printed when the definition
+Only `name`, `id`, `query` and `logGroups` are supported; a warning is printed when the definition
 has a query language other than CWLI or has parameters, since they are not preserved by `put`.
 
 ```
 $ path/to/cwlogs-insights-query describe -name some/my-query
 name: some/my-query
+id: 01234567-89ab-cdef-0123-456789abcdef
 query: |-
   fields @timestamp, @message
   | sort @timestamp desc
